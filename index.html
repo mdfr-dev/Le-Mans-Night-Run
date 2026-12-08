@@ -190,9 +190,10 @@ body.gp #pads{display:none!important}
 .pbar{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.pbar i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--cy);border-radius:6px}
 .pbar.c::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
 
-.tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid rgba(255,255,255,.15);overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 4px;margin:4px 0 12px;border-bottom:1px solid rgba(255,255,255,.15)}
 .tab{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:10px 10px 0 0;background:transparent;border:0;border-bottom:3px solid transparent;box-shadow:none;color:#aab1d0;font:700 17px "Barlow Condensed";letter-spacing:.3px}
 .tab.on{color:#fff;border-bottom-color:var(--cy);background:rgba(0,229,255,.08)}
+.subtabs[hidden]{display:none!important}.subtabs{margin-top:-6px;border-bottom-color:rgba(0,229,255,.25)}.subtabs .tab{min-height:34px;font-size:14px}
 .tab:disabled{opacity:.35;cursor:not-allowed}.tab.gpf,.tab:focus-visible{outline:2px solid #3cc8ff!important;outline-offset:-3px!important;box-shadow:inset 0 0 14px rgba(40,170,255,.45)!important;border-radius:10px 10px 0 0}
 .tabp[hidden]{display:none}
 @media (max-width:480px){.tab{padding:0 8px;font-size:15px}}
@@ -287,7 +288,10 @@ body.inside #tacho,body.inside #bars{opacity:0;pointer-events:none}
   <div class="card">
     <h1>Paramètres<span>Réglages du jeu</span></h1>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="gfx">Graphisme</button><button class="tab" role="tab" data-tab="snd">Son</button><button class="tab" role="tab" data-tab="kb">Clavier</button><button class="tab" role="tab" data-tab="pad" disabled>Manette</button><button class="tab" role="tab" data-tab="wheel" disabled>Volant</button>
+      <button class="tab" role="tab" data-tab="gfx">Graphisme</button><button class="tab" role="tab" data-tab="snd">Son</button><button class="tab" role="tab" data-tab="ctl">Commandes</button>
+    </div>
+    <div class="tabs subtabs" role="tablist" id="subtabs" hidden>
+      <button class="tab" role="tab" data-tab="gar">Garage</button><button class="tab" role="tab" data-tab="mob" id="tabmob">Mobile</button><button class="tab" role="tab" data-tab="kb">Clavier</button><button class="tab" role="tab" data-tab="pad" disabled>Manette</button><button class="tab" role="tab" data-tab="wheel" disabled>Volant</button>
     </div>
     <div class="gar">
       <div class="tabp" data-p="gfx">
@@ -308,14 +312,32 @@ body.inside #tacho,body.inside #bars{opacity:0;pointer-events:none}
           <label>Bips du départ<input type="range" min="0" max="100" step="5" data-vol="beep"><output></output></label>
         </div>
       </div>
+      <div class="tabp" data-p="gar" hidden>
+        <h2>Garage : faire tourner la voiture</h2>
+        <div class="keys">
+          <b>Souris</b><span>Cliquer-glisser : tourner (gauche / droite), monter / descendre la caméra · molette : zoom</span>
+          <b>Clavier</b><span>Q / D : tourner la voiture par crans</span>
+          <b>Tactile</b><span>Un doigt pour tourner, deux doigts pour zoomer</span>
+          <b>Manette</b><span>Stick droit : tourner et monter / descendre la caméra · RT / LT : zoomer / reculer · stick gauche + A : choisir un bouton</span>
+          <b>Volant</b><span>Tourner le volant : la voiture tourne dans le même sens · accélérateur / frein : zoomer / reculer</span>
+          <b>⟳ Rotation auto</b><span>Bouton en haut à droite : relance la rotation et recadre la vue</span>
+        </div>
+      </div>
+      <div class="tabp" data-p="mob" hidden>
+        <h2>Sensibilité des joysticks</h2>
+        <div class="vols">
+          <label>Joystick gauche (direction)<input type="range" min="30" max="150" step="10" data-ts="L"><output></output></label>
+          <label>Joystick droit (gaz / frein)<input type="range" min="30" max="150" step="10" data-ts="R"><output></output></label>
+        </div>
+        <p class="small">100 % = réglage d'origine. En dessous, le centre du joystick est plus doux : il faut le pousser davantage pour braquer ou accélérer fort (pratique pour les enfants). Au-dessus, la voiture réagit plus vite. Le braquage maximum et le Nos (joystick droit tout en haut) restent accessibles.</p>
+        <div class="sws"><button class="sw" id="tsreset">Réglages d'origine</button></div>
+      </div>
       <div class="tabp" data-p="kb" hidden>
         <h2>Touches du clavier</h2>
         <p class="small" style="margin:0 0 8px">Clique sur une touche puis appuie sur la nouvelle. Échap annule, Retour arrière efface.</p><table class="kmap"><tbody id="kmap"></tbody></table>
         <div class="sws" style="margin-top:8px"><button class="sw" id="kreset">Touches par défaut</button></div>
         <h2>Écran tactile</h2>
         <div class="keys"><b>Stick gauche</b><span>Tourner (glisser à gauche / à droite)</span><b>Stick droit ↑</b><span>Accélérer (progressif)</span><b>Stick droit tout en haut</b><span>Nitro (halo bleu) — ou double appui en gardant le doigt</span><b>Stick droit ↓</b><span>Freiner, puis marche arrière</span><b>VUE</b><span>Vue extérieure / intérieure</span></div>
-        <h2>Garage : tourner la voiture</h2>
-        <div class="keys"><b>Souris</b><span>Cliquer-glisser : tourner (gauche / droite) et monter / descendre la caméra · molette : zoom</span><b>Q / D</b><span>Tourner la voiture par crans</span><b>Tactile</b><span>Un doigt pour tourner, deux doigts pour zoomer</span><b>⟳ Rotation auto</b><span>Bouton en haut à droite : relance la rotation et recadre la vue</span></div>
       </div>
       <div class="tabp" data-p="pad wheel" hidden>
         <h2 id="ptitle">Manette</h2>
@@ -329,7 +351,6 @@ body.inside #tacho,body.inside #bars{opacity:0;pointer-events:none}
         <div class="pmon"><span>Direction</span><div class="pbar c"><i id="pmst"></i></div><span>Accélérateur</span><div class="pbar"><i id="pmgas"></i></div><span>Frein</span><div class="pbar"><i id="pmbrk"></i></div></div>
         <div class="sws" style="margin-top:8px"><button class="sw" id="preset">Réglages par défaut</button></div>
         <p class="small">100 % = stick ou volant à fond pour braquer à fond ; plus bas, il suffit de tourner moins. Le retour de force n'est pas géré par les navigateurs. LB / RB changent d'onglet à la manette.</p>
-        <h2>Garage : tourner la voiture</h2><div class="keys" id="pgar"></div>
       </div>
     </div>
     <p class="credits">Tracé du circuit : « Circuit de la Sarthe Le Mans 1989 layout » par Dave Love (Sketchfab), licence CC BY 4.0 · Bâtiments et relief : IGN (BD TOPO®, RGE ALTI®) · Habitacle : Honda CR-X del Sol 1993 (3DCARSBOX, Cults3D)</p>
@@ -1100,9 +1121,13 @@ const tb={};document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='view'){toggleView();return;}tb[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});
   const up=()=>{tb[k]=false;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);});
 // right stick (touch): up = throttle (progressive), full up = nitro, down = brake / reverse; double tap + hold = nitro
+// touch joystick sensitivity (Settings > Smartphone): 100 = default; lower = softer centre (exponent grows), full range still reachable
+let TSET={L:100,R:100};try{TSET=Object.assign(TSET,JSON.parse(localStorage.getItem('snr_touch')||'{}'));}catch(e){}
+const tsSave=()=>{try{localStorage.setItem('snr_touch',JSON.stringify(TSET));}catch(e){}};
+const tsCurve=(m,s,base)=>Math.pow(Math.max(0,Math.min(1,m)),base*100/s);
 const PS={gas:0,brk:0,nos:false};{const st=$('pstick'),kn=$('pknob');let pid=null,lastUp=0,latch=false,wasN=false;
   const mv=e=>{const r=st.getBoundingClientRect(),R=r.height*.36;let dy=e.clientY-(r.top+r.height/2),dx=(e.clientX-(r.left+r.width/2))*.15;const raw=-dy/R;dy=Math.max(-R,Math.min(R,dy));
-    kn.style.transform=`translate(${dx}px,${dy}px)`;const u=-dy/R;PS.gas=u>.08?Math.min(1,(u-.08)/.84):0;PS.brk=u<-.15?Math.min(1,(-u-.15)/.7):0;
+    kn.style.transform=`translate(${dx}px,${dy}px)`;const u=-dy/R;PS.gas=u>.08?tsCurve((u-.08)/.84,TSET.R,1):0;PS.brk=u<-.15?tsCurve((-u-.15)/.7,TSET.R,1):0;
     const n=(raw>=.97||(latch&&u>.08));PS.nos=n;st.classList.toggle('nos',n);if(n&&!wasN&&navigator.vibrate)try{navigator.vibrate(25);}catch(_){}wasN=n;};
   st.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;latch=performance.now()-lastUp<350;try{st.setPointerCapture(pid);}catch(_){}st.classList.add('on');mv(e);});
   st.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});
@@ -1111,7 +1136,7 @@ const PS={gas:0,brk:0,nos:false};{const st=$('pstick'),kn=$('pknob');let pid=nul
 // analog stick (touch): horizontal deflection = steering
 let stickX=0;{const st=$('stick'),kn=$('knob');let pid=null;
   const mv=e=>{const r=st.getBoundingClientRect(),R=r.width*.36;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d;}
-    kn.style.transform=`translate(${dx}px,${dy*.35}px)`;let v=dx/R;v=Math.abs(v)<.08?0:Math.sign(v)*Math.pow((Math.abs(v)-.08)/.92,1.25);stickX=v;};
+    kn.style.transform=`translate(${dx}px,${dy*.35}px)`;let v=dx/R;v=Math.abs(v)<.08?0:Math.sign(v)*tsCurve((Math.abs(v)-.08)/.92,TSET.L,1.25);stickX=v;};
   st.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{st.setPointerCapture(pid);}catch(_){}st.classList.add('on');mv(e);});
   st.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});
   const up=e=>{if(e.pointerId!==pid)return;pid=null;stickX=0;kn.style.transform='';st.classList.remove('on');};
@@ -1163,16 +1188,20 @@ function readA(g,a){const P=profOf(g),S=PSET[devKind(g)],L=P[a]||[];if(a==='stee
 let setTab='gfx';
 function tabsAvail(){const L=gpList(),has={pad:L.some(g=>devKind(g)==='pad'),wheel:L.some(g=>devKind(g)==='wheel')};
   for(const k of ['pad','wheel']){const b=document.querySelector(`.tab[data-tab=${k}]`);if(!b)continue;if(b.disabled===has[k]){b.disabled=!has[k];b.title=has[k]?'':'Aucun '+(k==='pad'?'manette':'volant')+' détecté : branche-le puis appuie sur un bouton';}}
-  if((setTab==='pad'||setTab==='wheel')&&!has[setTab])selTab('gfx');}
-function selTab(t){setTab=t;pcap=null;document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t);});
+  if((setTab==='pad'||setTab==='wheel')&&!has[setTab])selTab('gar');}
+const SUBT=['gar','mob','kb','pad','wheel'];let lastSub='gar';
+function selTab(t){if(t==='ctl')t=(lastSub==='pad'||lastSub==='wheel')&&document.querySelector(`.tab[data-tab=${lastSub}]`).disabled?'gar':lastSub;const sub=SUBT.includes(t);if(sub)lastSub=t;
+  setTab=t;pcap=null;const st=$('subtabs');if(st)st.hidden=!sub;document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===t||(sub&&b.dataset.tab==='ctl');b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
   document.querySelectorAll('.tabp').forEach(p=>p.hidden=!p.dataset.p.split(' ').includes(t));if(t==='pad'||t==='wheel'){editKind=t;pUI();}}
+{const tm=$('tabmob');if(tm)tm.hidden=false;
+ const tsUI=()=>document.querySelectorAll('[data-ts]').forEach(r=>{r.value=TSET[r.dataset.ts];r.nextElementSibling.textContent=r.value+' %';});
+ document.querySelectorAll('[data-ts]').forEach(r=>r.addEventListener('input',()=>{TSET[r.dataset.ts]=+r.value;tsSave();tsUI();}));
+ const tr=$('tsreset');if(tr)tr.onclick=()=>{TSET={L:100,R:100};tsSave();tsUI();};tsUI();}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(!b.disabled)selTab(b.dataset.tab);});
 function pUI(){tabsAvail();const g=devFor(editKind);
   $('ptitle').textContent=editKind==='pad'?'Manette (Xbox / PlayStation)':'Volant';
   $('pdev').textContent=g?'Détecté : '+(g.id||'périphérique').replace(/\(.*?Vendor.*?\)/,'').slice(0,60):'Aucun périphérique détecté.';
   $('psens').textContent=editKind==='pad'?'Sensibilité stick':'Braquage';
-  $('pgar').innerHTML=editKind==='pad'?'<b>Stick droit</b><span>Gauche / droite : tourner la voiture · haut / bas : monter / descendre la caméra</span><b>RT / LT</b><span>Zoomer / reculer</span><b>Stick gauche + A</b><span>Choisir un bouton (dont ⟳ Rotation auto, qui recadre la vue)</span>'
-    :'<b>Volant</b><span>Tourner le volant : la voiture tourne dans le même sens</span><b>Accélérateur / frein</b><span>Zoomer / reculer</span><b>⟳ Rotation auto</b><span>Relance la rotation et recadre la vue</span>';
   if(!g){$('pmap').innerHTML='';return;}const P=profOf(g);
   $('pmap').innerHTML=PACTS.map(([a,n])=>`<tr><td>${n}</td><td>${[0,1].map(j=>{const w=pcap&&pcap.a===a&&pcap.j===j;return `<button class="kb2${w?' wait':''}${!P[a][j]&&!w?' empty':''}" data-pa="${a}" data-pj="${j}">${w?(a==='steer'?(editKind==='pad'?'Stick à gauche…':'Tourne à gauche…'):'Appuie…'):bName(g,P[a][j])}</button>`;}).join('')}</td></tr>`).join('');
   document.querySelectorAll('[data-pset]').forEach(r=>{if(r.dataset.pset==='sens'||r.dataset.pset==='deg'){const wh=editKind==='wheel';r.dataset.pset=wh?'deg':'sens';r.min=wh?20:30;r.max=wh?450:100;r.step=wh?5:5;}
@@ -1219,7 +1248,7 @@ function gpPoll(dt){const L=gpList();const setOpen=!$('set').hidden;if(setOpen&&
       if(Math.abs(zo)>.08){gZoom=Math.max(.55,Math.min(1.5,gZoom*(1+zo*dt*1.1)));mv=true;}
       if(mv){if(garAuto){garAuto=false;garSpinUI();}gApply();}}
     if(gpPressed(g,0)){const c=document.querySelector('.gpf');if(c&&gpVisible().includes(c))c.click();else gpMove(0,0);}
-    const tR=gpPressed(g,5)||gpPressed(g,11),tL=gpPressed(g,4)||gpPressed(g,10);if(setOpen&&(tR||tL)){const T=[...document.querySelectorAll('.tab')].filter(b=>!b.disabled);const k=T.findIndex(b=>b.dataset.tab===setTab);const nb=T[(k+(tR?1:T.length-1))%T.length];if(nb){selTab(nb.dataset.tab);gpFocus(nb);}}
+    const tR=gpPressed(g,5)||gpPressed(g,11),tL=gpPressed(g,4)||gpPressed(g,10);if(setOpen&&(tR||tL)){const T=[...document.querySelectorAll('.tab')].filter(b=>!b.disabled&&b.dataset.tab!=='ctl');const k=T.findIndex(b=>b.dataset.tab===setTab);const nb=T[(k+(tR?1:T.length-1))%T.length];if(nb){selTab(nb.dataset.tab);gpFocus(nb);}}
     if(!$('home').hidden&&bv(g,4)>.5&&bv(g,5)>.5){if(gpPressed(g,3))cheatWin();else if(gpPressed(g,2))cheatWinner();}
     if(gpPressed(g,1))gpBack();if(gpPressed(g,9)&&!$('home').hidden)$('go').click();}
   if(screen==='gar'&&state==='menu'){const w=devFor('wheel');if(w){const st=readA(w,'steer'),zo=readA(w,'gas')-readA(w,'brk');let mv=false;
